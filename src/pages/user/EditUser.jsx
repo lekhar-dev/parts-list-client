@@ -1,3 +1,4 @@
+
 import Layout from "../../components/layout/Layout";
 import { firstUpperCase } from "../../helpers/string.helper";
 import * as userService from "../../services/user.service";
@@ -11,18 +12,20 @@ const EditUser = () => {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [city, setCity] = useState("");
-  const [country, setCountry] = useState("");
 
   const populateUserFields = async () => {
     try {
-      const user = await userService.retrieveUser(userId);
+      const response = await userService.retrieveUser(userId);
+      const user = response?.user || response;
+
       setName(user.name);
       setEmail(user.email);
-      setCity(user.city);
-      setCountry(user.country);
-    } catch (err) {
-      console.error(err.message);
+    } catch (error) {
+      const message =
+        error?.response?.data?.message ||
+        "Failed to retrieve user details.";
+
+      toast.error(firstUpperCase(message));
       window.location.href = "/users";
     }
   };
@@ -33,32 +36,29 @@ const EditUser = () => {
     const payload = {
       name,
       email,
-      city,
-      country,
     };
 
     try {
       const response = await userService.editUser(userId, payload);
 
       if (response?.status) {
-        const userName = response.user.name;
-        toast.success(`${userName} has been updated.`);
+        const userName = response?.user?.name || name;
+
+        toast.success(
+          response?.message || `${userName} has been updated.`
+        );
       } else {
-        toast.warn(`The user couldn't be updated.`);
+        toast.warn(
+          response?.message || "The user couldn't be updated."
+        );
       }
     } catch (error) {
-      const retrieveErrorMessage = () => {
-        const {
-          data: {
-            errors: { body },
-          },
-        } = error.response;
-        const errorMessage = body[0]?.message;
+      const message =
+        error?.response?.data?.message ||
+        error?.response?.data?.errors?.body?.[0]?.message ||
+        "An error has occurred.";
 
-        return firstUpperCase(errorMessage);
-      };
-
-      toast.error(retrieveErrorMessage());
+      toast.error(firstUpperCase(message));
     }
   };
 
@@ -69,15 +69,20 @@ const EditUser = () => {
   return (
     <Layout>
       <h3 className="text-center">Edit User</h3>
+
       <Row className="justify-content-center">
         <Col lg={6}>
-          <Form>
+          <Form onSubmit={submitForm}>
             <Form.Group className="mb-3">
               <Form.Label>Name</Form.Label>
               <Form.Control
                 type="text"
+                placeholder="Enter your name"
                 value={name}
-                onChange={(fieldElement) => setName(fieldElement.target.value)}
+                minLength={2}
+                maxLength={20}
+                onChange={(e) => setName(e.target.value)}
+                required
               />
             </Form.Group>
 
@@ -85,32 +90,15 @@ const EditUser = () => {
               <Form.Label>Email</Form.Label>
               <Form.Control
                 type="email"
+                placeholder="Enter your email"
                 value={email}
-                onChange={(fieldElement) => setEmail(fieldElement.target.value)}
+                maxLength={100}
+                onChange={(e) => setEmail(e.target.value)}
+                required
               />
             </Form.Group>
 
-            <Form.Group className="mb-3">
-              <Form.Label>City</Form.Label>
-              <Form.Control
-                type="text"
-                value={city}
-                onChange={(fieldElement) => setCity(fieldElement.target.value)}
-              />
-            </Form.Group>
-
-            <Form.Group className="mb-3">
-              <Form.Label>Country</Form.Label>
-              <Form.Control
-                type="text"
-                value={country}
-                onChange={(fieldElement) =>
-                  setCountry(fieldElement.target.value)
-                }
-              />
-            </Form.Group>
-
-            <Button variant="primary" onClick={submitForm} className="m-1">
+            <Button variant="primary" type="submit" className="m-1">
               Update
             </Button>
 

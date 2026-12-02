@@ -4,7 +4,7 @@ import { Container, Button } from "react-bootstrap";
 import { NavLink } from "react-router-dom";
 import React, { useState, useEffect } from "react";
 
-s
+
 
 const Home = () => {
     const [user, setUser] = useState(() => {

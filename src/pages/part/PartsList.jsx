@@ -1,9 +1,15 @@
 
 import Layout from "../../components/layout/Layout";
-import PartCard from "../../components/part/PartCard";
 import * as partService from "../../services/part.service";
 import React, { useEffect, useState } from "react";
-import { Button, Col, Row, Form } from "react-bootstrap";
+import {
+    Button,
+    Col,
+    Row,
+    Form,
+    Table,
+    Badge
+} from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import { List } from "react-content-loader";
 
@@ -56,10 +62,28 @@ const PartsList = () => {
         return matchesSearch && matchesLifecycle;
     });
 
+    const getLifecycleVariant = (lifecycle) => {
+        switch (lifecycle) {
+            case "Prototype":
+                return "info";
+            case "Production":
+                return "success";
+            case "Obsolete":
+                return "secondary";
+            default:
+                return "dark";
+        }
+    };
+
     return (
         <Layout>
-            <h4 className="text-center mb-4">Parts Management</h4>
-
+   <h4
+                    className="text-center mb-4 fw-bold"
+                    style={{ color: "#39352E" }}
+                >
+                    Parts Management
+                </h4>
+            {/* Search, Filter and Add Part */}
             <Row className="mb-3 align-items-end">
                 <Col md={5}>
                     <Form.Group>
@@ -91,15 +115,21 @@ const PartsList = () => {
                 </Col>
 
                 <Col md={3} className="text-md-end mt-3 mt-md-0">
-                    <Button
-                        variant="primary"
-                        onClick={() => navigate("/create-part")}
-                    >
-                        + Add Part
-                    </Button>
+                     <Button
+                            onClick={() => navigate("/create-part")}
+                            style={{
+                                backgroundColor: "#A88632",
+                                borderColor: "#A88632",
+                                color: "#FFFFFF",
+                                fontWeight: "600"
+                            }}
+                        >
+                            + Add Part
+                        </Button>
                 </Col>
             </Row>
 
+            {/* Parts Table */}
             {isLoading ? (
                 <div className="text-center">
                     <List />
@@ -115,13 +145,84 @@ const PartsList = () => {
                         : "No parts match your search."}
                 </h5>
             ) : (
-                <Row className="justify-content-center">
-                    {filteredParts.map((part) => (
-                        <Col key={part.id} lg={4} md={6} className="p-2">
-                            <PartCard part={part} />
-                        </Col>
-                    ))}
-                </Row>
+                <Table responsive striped bordered hover
+                    className="align-middle text-center">
+
+                    <thead className="table-dark">
+                        <tr>
+                            <th>Part Number</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Revision</th>
+                            <th>Lifecycle</th>
+                            <th>Unit Cost</th>
+                            <th>Supplier</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {filteredParts.map((part) => (
+                            <tr
+    key={part.id}
+    onClick={() => navigate(`/parts/${part.id}`)}
+    style={{ cursor: "pointer" }}
+>
+                                <td className="fw-bold">
+                                    {part.partNumber}
+                                </td>
+
+                                <td>{part.name}</td>
+
+                                <td>{part.category}</td>
+
+                                <td>{part.revision}</td>
+
+                                <td>
+                                    <Badge bg={getLifecycleVariant(part.lifecycle)}>
+                                        {part.lifecycle}
+                                    </Badge>
+                                </td>
+
+                                <td>
+                                    {Number(part.unitCost).toFixed(2)}
+                                </td>
+
+                                <td>{part.supplier || "-"}</td>
+
+                               <td>
+    <div className="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+        <Button
+            size="sm"
+            variant="outline-warning"
+            className="px-3"
+            onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/edit-part/${part.id}`);
+            }}
+        >
+            Edit
+        </Button>
+
+        {part.lifecycle === "Prototype" && (
+            <Button
+                size="sm"
+                variant="outline-danger"
+                className="px-3"
+                onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/remove-part/${part.id}`);
+                }}
+            >
+                Delete
+            </Button>
+        )}
+    </div>
+</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </Table>
             )}
         </Layout>
     );

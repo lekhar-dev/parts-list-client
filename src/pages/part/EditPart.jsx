@@ -62,16 +62,14 @@ const EditPart = () => {
         toast.warn(`The part couldn't be updated.`);
       }
     } catch (error) {
-      const retrieveErrorMessage = () => {
-        const message =
-          error?.response?.data?.errors?.body?.[0]?.message ||
-          "Failed to updae part.\n Ensure the lifecycle updations only moves forward.";
+    const message =
+        error?.response?.data?.message ||
+        error?.response?.data?.error ||
+        error?.message ||
+        "Unable to update part.";
 
-        return firstUpperCase(message);
-      };
-
-      toast.error(retrieveErrorMessage());
-    }
+    toast.error(message);
+}
   };
 
   useEffect(() => {
@@ -135,17 +133,14 @@ const EditPart = () => {
             </Form.Group>
 
             <Form.Group className="mb-3">
-              <Form.Label>Revision</Form.Label>
-              <Form.Control
-                type="text"
-                value={revision}
-                placeholder="A"
-                onChange={(e) => setRevision(e.target.value.toUpperCase())}
-                pattern="[A-Z]+"
-                title="Revision must contain uppercase letters only"
-                required
-              />
-            </Form.Group>
+    <Form.Label>Revision</Form.Label>
+    <Form.Control
+        type="text"
+        value={revision}
+        placeholder="A"
+        readOnly
+    />
+</Form.Group>
 
             <Form.Group className="mb-3">
               <Form.Label>Lifecycle</Form.Label>

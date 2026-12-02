@@ -19,6 +19,15 @@ export const retrievePart = async (partId) => {
     return apiResponse;
 };
 
+// Retrieve revision history for a part
+export const retrievePartHistory = async (partId) => {
+    const { data: apiResponse } = await api.get(
+        `/parts/${partId}/history`
+    );
+
+    return apiResponse;
+};
+
 export const retrieveAllParts = async () => {
     const { data: apiResponse } = await api.get("/parts/all");
 

@@ -26,25 +26,24 @@ const CreateUser = () => {
       if (response?.status) {
         const userName = response?.user?.name;
 
-        toast.success(`User ${userName} has been created!`);
+        toast.success(
+          response?.message || `User ${userName} has been created!`
+        );
 
         // Clear states
         setName("");
         setEmail("");
         setPassword("");
       } else {
-        toast.warn("An error has occurred.");
+        toast.warn(response?.message || "Registration failed.");
       }
     } catch (error) {
-      const getErrorMessage = () => {
-        const message =
-          error?.response?.data?.errors?.body?.[0]?.message ||
-          "An error has occurred.";
+      const message =
+        error?.response?.data?.message ||
+        error?.response?.data?.errors?.body?.[0]?.message ||
+        "An error has occurred.";
 
-        return firstUpperCase(message);
-      };
-
-      toast.error(getErrorMessage());
+      toast.error(firstUpperCase(message));
     }
   };
 
@@ -86,12 +85,12 @@ const CreateUser = () => {
                 type="password"
                 placeholder="Enter your password"
                 value={password}
-                minLength={6}
+                minLength={8}
                 onChange={(e) => setPassword(e.target.value)}
                 required
               />
               <Form.Text className="text-muted">
-                Password must be at least 6 characters long.
+                Password must be at least 8 characters long.
               </Form.Text>
             </Form.Group>
 
